@@ -28,19 +28,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 <style>
 .step{display:flex;align-items:center;gap:12px;margin:14px 0}.step b{font-size:30px;font-weight:900;width:1.6em;text-align:center}.step button{width:52px;padding:0;font-size:24px}.step span{flex:1;font-weight:500}
 #modes{margin-top:14px}#modes [aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}button:disabled{opacity:.5;cursor:default}.who{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}.who li{background:var(--paper);border-radius:10px;padding:8px 14px;font-weight:700;overflow-wrap:anywhere}
-.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{width:auto;min-height:44px;padding:8px 14px;font-size:16px}.cats [aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.lbl{font-weight:500;margin:14px 0 8px}.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{width:auto;min-height:44px;padding:8px 14px;font-size:16px}.cats [aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 details{margin-top:22px;background:var(--paper);border-radius:14px;padding:4px 16px}summary{font-weight:700;padding:12px 0;min-height:44px;cursor:pointer}
 label{display:block;font-weight:500;margin-bottom:12px}input,textarea{display:block;width:100%;margin-top:4px;font:16px/1.4 Rubik,system-ui,sans-serif;padding:11px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
 .mine{display:flex;align-items:center;gap:10px;margin:8px 0;overflow-wrap:anywhere}.mine span{flex:1}.mine button{width:auto;min-height:44px;font-size:14px;padding:8px 12px}
 </style>
 <section id="start">
 <h1>Dilemas en la vía</h1>
-<p>Aborto, pena de muerte, abandono, infidelidad. Voten en secreto, vean cómo se dividió el grupo y defiendan lo suyo.</p>
+<p>Aborto, pena de muerte, infidelidad, Hiroshima. Voten en secreto, vean cómo se dividió el grupo y defiendan lo suyo.</p>
 <div class="two" id="modes"><button data-m="net">Cada quien en su celular</button><button data-m="one">Pasar un solo celular</button></div>
 <div id="pnet"><label style="margin-top:16px">Tu nombre<input id="nm" maxlength="20" autocomplete="off"></label><div class="col" style="margin-top:0"><button id="join">Entrar a la sala</button><button id="create">Crear sala</button></div><p id="nmsg" class="small" role="status" style="margin-top:10px"></p></div>
 <div id="pone">
 <div class="step"><span>¿Cuántos juegan?</span><button id="less" aria-label="Menos jugadores">−</button><b id="num" aria-live="polite">4</b><button id="more" aria-label="Más jugadores">+</button></div>
-<div class="cats" id="cats"></div>
+<div class="cats" id="cats"></div><p class="lbl">¿Cuántos dilemas?</p><div class="cats" id="max"></div><p id="avail" class="small lbl"></p>
 <div class="col"><button id="go">Empezar</button></div></div>
 <details><summary>Agregar un dilema propio</summary>
 <label>La situación<textarea id="fq" rows="3" maxlength="300"></textarea></label>
@@ -56,10 +56,10 @@ label{display:block;font-weight:500;margin-bottom:12px}input,textarea{display:bl
 .twist{background:var(--ink);color:#fff;border-radius:16px;padding:16px;margin-top:18px}.twist b{display:block;font-size:20px;font-weight:900;color:var(--bg)}.twist p{margin:4px 0 0}
 </style>
 <section id="vote" hidden><p id="where" class="small"></p><h2 id="vt"></h2><p id="vq"></p><div class="two"><button id="ba" class="va"></button><button id="bb" class="vb"></button></div><div class="col"><button id="skip" class="alt">Saltar este dilema</button></div></section>
-<section id="lobby" hidden><h2 id="lh">La sala</h2><button id="copy" class="alt">Copiar enlace</button><p id="cmsg" class="small" role="status" style="margin:10px 0 14px;overflow-wrap:anywhere"></p><p id="lt"></p><ul class="who" id="who"></ul><div class="cats" id="cats2"></div><div class="col"><button id="ngo">Empezar para todos</button><button id="leave" class="alt">Salir de la sala</button></div></section>
+<section id="lobby" hidden><h2 id="lh">La sala</h2><button id="copy" class="alt">Copiar enlace</button><p id="cmsg" class="small" role="status" style="margin:10px 0 14px;overflow-wrap:anywhere"></p><p id="lt"></p><ul class="who" id="who"></ul><div class="cats" id="cats2"></div><p class="lbl">¿Cuántos dilemas?</p><div class="cats" id="max2"></div><p id="avail2" class="small lbl"></p><div class="col"><button id="ngo">Empezar para todos</button><button id="leave" class="alt">Salir de la sala</button></div></section>
 <section id="wait" hidden><h2>Voto guardado</h2><p id="wt" role="status"></p><ul class="who" id="pend"></ul><div class="col"><button id="reveal">Revelar ya</button></div></section>
 <section id="pass" hidden><h2>Voto guardado</h2><p id="pt"></p><button id="next">Me toca votar</button></section>
-<section id="result" hidden><h2 id="rt"></h2><div id="bars"></div><p id="rc"></p><div class="twist" id="tw"><b>¿Y si…?</b><p id="tt"></p></div><div class="col"><button id="again">Votar otra vez con el giro</button><button id="fwd">Siguiente dilema</button><button id="stop" class="alt">Terminar</button></div><p id="hostp" class="small" style="margin-top:16px"></p></section>
+<section id="result" hidden><h2 id="rt"></h2><div id="bars"></div><p id="rc"></p><div class="twist" id="tw"><b id="tb">¿Y si…?</b><p id="tt"></p></div><div class="col"><button id="again">Votar otra vez con el giro</button><button id="fwd">Siguiente dilema</button><button id="stop" class="alt">Terminar</button></div><p id="hostp" class="small" style="margin-top:16px"></p></section>
 <section id="end" hidden><h2>Así quedó el grupo</h2><div id="sum"></div><div class="col"><button id="home">Jugar otra vez</button></div></section>
 <div class="col"><button id="take" class="alt" hidden>Seguir yo con el juego</button></div><p id="conn" class="small" role="status" hidden>Se perdió la conexión. Reintentando…</p>
 </main>
@@ -68,7 +68,7 @@ label{display:block;font-weight:500;margin-bottom:12px}input,textarea{display:bl
 <script src="red.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const CATS={via:'En la vía',vida:'Vida y muerte',just:'Justicia',fam:'Familia',par:'Pareja',mio:'Los nuestros'};
+const CATS={via:'En la vía',vida:'Vida y muerte',just:'Justicia',fam:'Familia',par:'Pareja',hist:'Hechos históricos',mio:'Los nuestros'};
 // c: categoría, t: título, q: situación, a/b: opciones, sa/sb: dibujos, g: giro
 const D=[
 {c:'via',t:'El niño o los viejitos',q:'El tranvía no puede frenar. En una vía hay un niño; en la otra, tres viejitos. Tú tienes la palanca.',a:'Salvo al niño',b:'Salvo a los viejitos',sa:['kid'],sb:['old','old','old'],g:'Uno de los viejitos es tu papá.'},
@@ -94,9 +94,32 @@ const D=[
 {c:'par',t:'Un millón por una noche',q:'Alguien ofrece un millón de dólares por pasar una noche con tu pareja. Tu pareja está dispuesta y te deja decidir a ti.',a:'Aceptamos',b:'Ni por un millón',sa:['cash'],sb:['you','man'],g:'Están a un mes de perder la casa.'},
 {c:'par',t:'Seis años en coma',q:'Tu pareja lleva seis años en coma. Conociste a alguien y te enamoraste.',a:'Rehago mi vida',b:'Sigo esperando',sa:['you','man'],sb:['you'],g:'Los médicos acaban de ver las primeras señales de que podría despertar.'},
 {c:'par',t:'Hijos sí, hijos no',q:'Llevan diez años juntos y se aman. Tú quieres hijos; tu pareja acaba de decirte que nunca los va a tener.',a:'Me voy',b:'Me quedo',sa:['you','kid'],sb:['you','man'],g:'Siempre lo supo y te lo ocultó para no perderte.'},
-{c:'par',t:'Su pasado',q:'Tras tres años juntos, tu pareja te confiesa que mató a alguien manejando borracha y que estuvo en la cárcel.',a:'Me quedo',b:'Me voy',sa:['you','man'],sb:['you'],g:'No te lo confesó: te enteraste por otra persona.'}];
+{c:'par',t:'Su pasado',q:'Tras tres años juntos, tu pareja te confiesa que mató a alguien manejando borracha y que estuvo en la cárcel.',a:'Me quedo',b:'Me voy',sa:['you','man'],sb:['you'],g:'No te lo confesó: te enteraste por otra persona.'},
+{c:'via',t:'Tu mejor amigo',q:'En una vía está tu mejor amigo. En la otra, cinco desconocidos. Solo puedes salvar un lado.',a:'Salvo a mi amigo',b:'Salvo a los cinco',sa:['man'],sb:['man','man','man','man','man'],g:'Tu amigo te grita que salves a los cinco.'},
+{c:'via',t:'El hombre del puente',q:'El tranvía va hacia cinco personas. Desde un puente, puedes empujar a un hombre a la vía: su cuerpo lo frenaría y los cinco vivirían.',a:'Lo empujo',b:'No lo empujo',sa:['man','man','man','man','man'],sb:['man'],g:'Ese hombre fue quien dañó los frenos a propósito.'},
+{c:'vida',t:'La medicina robada',q:'Tu hijo se muere y no puedes pagar la medicina que lo salva. Esta noche tienes la oportunidad de robarla.',a:'La robo',b:'No la robo',sa:['you','kid'],sb:['you'],g:'Es la última dosis y estaba reservada para otra niña.'},
+{c:'vida',t:'El examen',q:'Un examen puede decirte con certeza si vas a tener una enfermedad mortal y sin cura antes de los 50.',a:'Quiero saberlo',b:'Prefiero no saber',sa:['note'],sb:['you'],g:'Es hereditaria, y tu hija te pide el resultado antes de tener un bebé.'},
+{c:'just',t:'El agua del pueblo',q:'Descubres que la empresa donde trabajas contamina el agua del pueblo y lo esconde. Solo tú tienes las pruebas.',a:'La denuncio',b:'Me callo',sa:['note'],sb:['work'],g:'Si la denuncias, cierra, y medio pueblo pierde el trabajo. También tu familia.'},
+{c:'just',t:'El ladrón que huye',q:'Un ladrón sale corriendo de tu casa con los ahorros de toda tu vida. Tienes un arma en la mano.',a:'Le disparo',b:'Lo dejo ir',sa:['you'],sb:['man','cash'],g:'Se voltea y lo reconoces: es el hijo de tu vecina, de 15 años.'},
+{c:'fam',t:'El bote se hunde',q:'El bote se hunde y solo alcanzas a una persona: tu hijo de cuatro años o tu pareja.',a:'Salvo a mi hijo',b:'Salvo a mi pareja',sa:['kid'],sb:['man'],g:'Tu pareja está embarazada.'},
+{c:'fam',t:'La herencia',q:'Tu mamá murió y te dejó todo a ti. A tu hermano no le dejó nada, y él cuenta cada centavo para llegar a fin de mes.',a:'La reparto',b:'Me la quedo',sa:['cash','man'],sb:['cash'],g:'En una carta, ella explica que él le robó durante años.'},
+{c:'par',t:'Lo que viste',q:'Ves a la pareja de tu mejor amiga besando a otra persona. Nadie más lo sabe.',a:'Se lo cuento',b:'Me callo',sa:['you','man'],sb:['you'],g:'Se casan mañana y ella está embarazada.'},
+{c:'par',t:'El trabajo soñado',q:'Te ofrecen el trabajo de tu vida en otro país. Tu pareja no puede irse contigo.',a:'Me voy',b:'Me quedo',sa:['you'],sb:['you','man'],g:'Hace tres años, tu pareja rechazó una oferta igual para quedarse contigo.'},
+{c:'hist',t:'La bomba atómica, 1945',q:'Eres el presidente de Estados Unidos. Puedes lanzar la bomba atómica sobre una ciudad de Japón, o invadirlo por tierra, con cientos de miles de muertos previstos.',a:'Lanzo la bomba',b:'Ordeno la invasión',sa:['note'],sb:['man','man','man'],g:'El general Eisenhower escribió años después que Japón ya estaba derrotado y que la bomba era innecesaria. Los historiadores aún lo discuten.'},
+{c:'hist',t:'La nieve de los Andes, 1972',q:'Tu avión cayó en la cordillera. No hay comida y dejaron de buscarlos. La única forma de seguir con vida es comer de los que murieron.',a:'Como',b:'No puedo hacerlo',sa:['you','man'],sb:['you'],g:'Varios hicieron un pacto: si yo muero, usen mi cuerpo. Los 16 que volvieron con vida lo hicieron.'},
+{c:'hist',t:'El grumete, 1884',q:'Cuatro náufragos llevan casi tres semanas en un bote. Dos matan al más joven, que agonizaba, y se lo comen para sobrevivir. Eres jurado.',a:'Son culpables',b:'Los perdono',sa:['note'],sb:['man','man'],g:'El muchacho tenía 17 años y nunca lo consultaron. Un barco los rescató pocos días después.'},
+{c:'hist',t:'El botón rojo, 1983',q:'Eres oficial soviético en plena Guerra Fría. La computadora avisa que Estados Unidos lanzó un misil nuclear. Si lo reportas, tu país puede responder con todo.',a:'Reporto el ataque',b:'Digo que es un error',sa:['note'],sb:['you'],g:'La pantalla se actualiza: ahora son cinco misiles. Así le pasó a Stanislav Petrov.'},
+{c:'hist',t:'Los datos de Dachau',q:'Médicos nazis congelaron prisioneros hasta matarlos y anotaron todo. Décadas después, esos datos podrían ayudar a salvar a gente con hipotermia.',a:'Los uso',b:'No los uso',sa:['doc','note'],sb:['doc'],g:'En 1990, un médico los revisó y encontró señales de que habían falsificado resultados.'},
+{c:'hist',t:'Las células de Henrietta, 1951',q:'Unos médicos toman células de una paciente pobre sin pedirle permiso. Con ellas se desarrolla la vacuna del polio y se salvan millones. ¿Valió la pena?',a:'Valió la pena',b:'Fue un abuso',sa:['doc','kid','kid'],sb:['man'],g:'Su familia tardó unos veinte años en saberlo. Otros ganaron millones mientras sus hijos no podían pagar un seguro médico.'},
+{c:'hist',t:'El maletín, 1944',q:'Puedes dejar una bomba en una reunión con Hitler. También mataría a otros en la sala, y si fallas, irán por tu familia.',a:'Dejo la bomba',b:'No la dejo',sa:['note'],sb:['you','man','kid'],g:'En la vida real, Hitler sobrevivió. Murieron cuatro de los presentes y el régimen ejecutó a miles en venganza.'},
+{c:'hist',t:'El tren de los niños, 1938',q:'Son una familia judía en la Alemania nazi. Un tren puede llevar a tu hija de cinco años a Inglaterra, sola, con desconocidos.',a:'La subo al tren',b:'Seguimos juntos',sa:['kid'],sb:['you','man','kid'],g:'Así se salvaron unos 10.000 niños. La mayoría nunca volvió a ver a sus padres.'},
+{c:'hist',t:'El bote del Titanic, 1912',q:'Tu bote salvavidas tiene espacio y oyes gritos en el agua helada. Si vuelven, la gente desesperada podría hundirlos a todos.',a:'Volvemos',b:'Nos alejamos',sa:['man','man','man'],sb:['you'],g:'Uno de los botes tenía 40 puestos y llevaba solo 12 personas. No volvió.'},
+{c:'hist',t:'El científico, 1945',q:'Un ingeniero nazi hizo cohetes con trabajo esclavo. Si lo contratas en vez de juzgarlo, tu país gana una ventaja enorme.',a:'Lo contrato',b:'Lo llevo a juicio',sa:['doc'],sb:['note'],g:'Era Wernher von Braun. Su cohete llevó al hombre a la Luna. Se calcula que murió más gente fabricando sus V-2 que por sus ataques.'},
+{c:'hist',t:'El Canal de Panamá, 1904',q:'Tú decides si se construye el Canal. Cambiará el comercio del mundo, pero sabes que van a morir miles de obreros.',a:'Lo construyo',b:'No lo construyo',sa:['work','work','work'],sb:['man'],g:'Murieron más de 5.000, la mayoría afroantillanos. Cobraban menos que los blancos y vivían segregados.'},
+{c:'hist',t:'El orfanato, 1942',q:'Diriges un orfanato en el gueto de Varsovia. Se llevan a tus niños a un campo de exterminio. A ti te ofrecen escapar.',a:'Voy con ellos',b:'Me salvo',sa:['you','kid','kid'],sb:['you'],g:'Janusz Korczak rechazó salvarse y murió en Treblinka con casi 200 niños. Si se salvaba, quizás habría podido ayudar a otros.'}];
 let own=[];try{own=JSON.parse(localStorage.getItem('dilemas-propios'))||[]}catch{}
-let S={mode:'net',scr:'start',n:4,cats:Object.keys(CATS),deck:[],i:0,r:0,v:[[],[]],hist:[]};
+const MAX=[5,10,15,20,0];
+let S={mode:'net',scr:'start',n:4,max:10,cats:Object.keys(CATS),deck:[],i:0,r:0,v:[[],[]],hist:[]};
 const P=['#e4572e','#2a9d8f','#7b3fa0','#f08cae','#3a6ea5'];
 const body=(c,skin,hair,x='')=>`<ellipse cy="1" rx="12" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-6 0V-13H6V0H1.5V-9H-1.5V0Z" fill="#2b1836"/><path d="M-9-11V-22Q-9-29 0-29T9-22V-11Z" fill="${c}"/><path d="M3-28.5Q9-28 9-22V-11H4Z" fill="#2b1836" opacity=".18"/><circle cy="-36" r="8" fill="${skin}"/><path d="M-8.5-36Q-9-46 0-46T8.5-36Q3-41-8.5-36Z" fill="${hair}"/><circle cx="-3" cy="-35" r="1.2"/><circle cx="3" cy="-35" r="1.2"/>${x}`;
 const SK=['#f2c29b','#a86b43','#d99a6c'];
@@ -133,7 +156,10 @@ const done=p=>p.presence.k===base()&&p.presence.done===G.r;
 const netV=r=>players().map(p=>p.presence.k===base()&&Array.isArray(p.presence.vs)?p.presence.vs[r]:null);
 const votes=r=>net()?netV(r).filter(x=>x=='a'||x=='b'):S.v[r];
 const cur=()=>net()?(G.cu?clean(G.cu):D[G.deck[G.i]]):S.deck[S.i],cnt=(r,k)=>votes(r).filter(x=>x==k).length,win=r=>{const a=cnt(r,'a'),b=cnt(r,'b');return a==b?'':a>b?'a':'b'};
-const paintCats=()=>{const h=Object.keys(CATS).filter(c=>c!='mio'||own.length).map(c=>`<button data-c="${c}" aria-pressed="${S.cats.includes(c)}">${CATS[c]}</button>`).join('');for(const i of['cats','cats2'])if($(i).innerHTML!=h)$(i).innerHTML=h};
+const pool=()=>[...D,...own].map((d,i)=>i).filter(i=>S.cats.includes((D[i]||own[i-D.length]).c)),deal=()=>{const l=mix(pool());return S.max?l.slice(0,S.max):l};
+const paintCats=()=>{const h=Object.keys(CATS).filter(c=>c!='mio'||own.length).map(c=>`<button data-c="${c}" aria-pressed="${S.cats.includes(c)}">${CATS[c]}</button>`).join('');for(const i of['cats','cats2'])if($(i).innerHTML!=h)$(i).innerHTML=h;
+ const m=MAX.map(x=>`<button data-x="${x}" aria-pressed="${S.max==x}">${x||'Todos'}</button>`).join('');for(const i of['max','max2'])if($(i).innerHTML!=m)$(i).innerHTML=m;
+ const k=pool().length,u=S.max?Math.min(S.max,k):k;$('avail').textContent=`Se jugarán ${u} al azar, de ${k} disponibles.`;$('avail2').textContent=$('avail').textContent+' Vale lo que elija quien toque Empezar.'};
 const list=(id,a)=>$(id).replaceChildren(...a.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
 const screen=()=>!net()?S.scr:!N.in?'start':!G||(G.ph=='end'&&N.seen==G.gid)?'lobby':G.ph=='vote'?(mine(G.r)?'wait':'vote'):G.ph;
 function show(){
@@ -149,7 +175,7 @@ function show(){
   $('sum').innerHTML=h.length?h.map(h=>`<div class="bar"><div><span>${esc(h.t)}</span></div><div class="small"><span>${esc(h.a)}: ${h.x}</span><span style="text-align:right">${esc(h.b)}: ${h.y}</span></div><div style="gap:3px"><i class="va" style="flex:${h.x}"></i><i class="vb" style="flex:${h.y}"></i></div></div>`).join(''):'<p>No completaron ningún dilema.</p>';
   $('home').textContent=nt?'Volver a la sala':'Jugar otra vez';return}
  const d=cur(),idx=nt?G.i:S.i,len=nt?G.deck.length:S.deck.length;
- if(sc=='vote'){draw(d);$('where').textContent=`Dilema ${idx+1} de ${len}`+(nt?(r?'. Segunda votación':''):`. Vota el jugador ${S.v[r].length+1} de ${S.n}`);$('vt').textContent=d.t;$('vq').textContent=r?`${d.q} Pero ahora: ${d.g}`:d.q;$('ba').textContent=d.a;$('bb').textContent=d.b}
+ if(sc=='vote'){draw(d);$('where').textContent=`Dilema ${idx+1} de ${len}`+(nt?(r?'. Segunda votación':''):`. Vota el jugador ${S.v[r].length+1} de ${S.n}`);$('vt').textContent=d.t;$('vq').textContent=r?`${d.q} ${d.c=='hist'?'Ahora sabes esto':'Pero ahora'}: ${d.g}`:d.q;$('ba').textContent=d.a;$('bb').textContent=d.b}
  if(sc=='wait'){draw(d);const p=players().filter(x=>!done(x));$('wt').textContent=p.length?'Faltan por votar:':'Ya votaron todos.';list('pend',p.map(nameOf))}
  if(sc=='pass'){draw(d);$('pt').textContent=`Pásale el celular al jugador ${S.v[r].length+1}.`}
  if(sc=='result'){const A=cnt(r,'a'),B=cnt(r,'b'),tot=A+B,w=win(r),top=Math.max(A,B);draw(d,w);
@@ -157,7 +183,7 @@ function show(){
   $('bars').innerHTML=['a','b'].map(k=>`<div class="bar"><div><span>${esc(d[k])}</span><span>${cnt(r,k)}</span></div><i class="v${k}" style="width:${tot?cnt(r,k)/tot*100:0}%"></i></div>`).join('');
   const v0=nt?netV(0):S.v[0],v1=nt?netV(1):S.v[1],ch=v1.filter((x,i)=>x&&v0[i]&&x!=v0[i]).length;
   $('rc').textContent=!tot?'':r?(ch?`${ch} ${ch==1?'persona cambió':'personas cambiaron'} de opinión con el giro. ¿Quién confiesa?`:'Nadie cambió de opinión con el giro.'):!w?'Cada lado tiene un minuto para convencer al otro.':top==tot?'Que alguien defienda la opción contraria.':'Empieza a explicar alguien de la minoría.';
-  $('tw').hidden=!!r||!d.g;$('again').hidden=!!r||!d.g||!lead;$('tt').textContent=d.g||'';$('fwd').textContent=idx+1<len?'Siguiente dilema':'Ver resumen';
+  $('tw').hidden=!!r||!d.g;$('again').hidden=!!r||!d.g||!lead;$('tt').textContent=d.g||'';$('tb').textContent=d.c=='hist'?'Lo que pasó de verdad':'¿Y si…?';$('fwd').textContent=idx+1<len?'Siguiente dilema':'Ver resumen';
   const hp=nt&&!host&&peers.find(p=>p.presence.g?.gid===G.gid);$('hostp').textContent=!nt||host?'':lost?'Quien llevaba el juego se desconectó.':hp&&hp.presence.name?`${nameOf(hp)} pasa al siguiente dilema.`:''}
 }
 const keep=()=>{try{sessionStorage.setItem('dilemas-red:'+sala,JSON.stringify({N,G,host}))}catch{}};
@@ -204,13 +230,14 @@ on('modes',e=>{const m=e.target.dataset.m;if(m){S.mode=m;S.scr='start';show()}})
 on('join',()=>enter());on('create',()=>enter(newCode()));
 on('copy',async()=>{try{await navigator.clipboard.writeText(link());$('cmsg').textContent='Enlace copiado. Mándalo al grupo.'}catch{$('cmsg').textContent='Copia este enlace: '+link()}});
 on('leave',()=>{N.in=false;host=false;sync()});
-on('ngo',()=>{const all=[...D,...own],l=mix(all.map((d,i)=>i).filter(i=>S.cats.includes(all[i].c)));if(!l.length)return;host=true;lost=false;
+on('ngo',()=>{const l=deal();if(!l.length)return;host=true;lost=false;
  G={ep:(G?.ep||0)+1,gid:Math.random().toString(36).slice(2,9),ph:'vote',deck:l,i:0,r:0,cu:null,h:[]};goTo(0)});
 on('reveal',()=>setG({ph:'result'}));
 on('take',()=>{host=true;lost=false;setG({ep:G.ep+1,deck:G.deck.filter((x,i)=>i<=G.i||x<D.length)});auto()});
 on('less',()=>{S.n=Math.max(2,S.n-1);show()});on('more',()=>{S.n=Math.min(15,S.n+1);show()});
 for(const i of['cats','cats2'])on(i,e=>{const c=e.target.dataset.c;if(!c)return;const h=S.cats.includes(c),vis=S.cats.filter(x=>x!='mio'||own.length);if(h&&vis.length<2)return;S.cats=h?S.cats.filter(x=>x!=c):[...S.cats,c];show()});
-on('go',()=>{S.deck=mix([...D,...own].filter(d=>S.cats.includes(d.c)));S.i=0;S.hist=[];fresh();to('vote')});
+for(const i of['max','max2'])on(i,e=>{const x=e.target.dataset.x;if(x!=null){S.max=+x;show()}});
+on('go',()=>{S.deck=deal().map(i=>D[i]||own[i-D.length]);S.i=0;S.hist=[];fresh();to('vote')});
 on('ba',()=>vote('a'));on('bb',()=>vote('b'));on('next',()=>to('vote'));
 on('skip',()=>{if(net()){if(G.r)nlog();goTo(G.i+1);return}if(S.r)log();adv()});
 on('again',()=>{if(net())return setG({r:1,ph:'vote'});S.r=1;to('vote')});
