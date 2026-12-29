@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Dilemas en la vía</title>
+<meta name="description" content="Juego de dilemas morales para grupos de amigos. Cada quien vota en secreto desde su celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffd05c;--ink:#2b1836;--a:#1b56c4;--b:#c9233a;--paper:#fff8e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:0 16px 40px}
+h1,h2{font-weight:900;line-height:1.08;margin:18px 0 8px;text-wrap:balance}
+h1{font-size:40px}h2{font-size:28px}p{margin:0 0 14px}
+[hidden]{display:none!important}
+button{font:700 17px/1.25 Rubik,system-ui,sans-serif;min-height:52px;padding:12px 16px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer;width:100%}
+button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.col{display:grid;gap:10px;margin-top:16px}
+.small{font-size:14px;font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#scene{display:block;width:100%;max-width:620px;margin:auto;height:auto;border-radius:0 0 22px 22px}
+</style>
+<svg id="scene" viewBox="0 0 400 270" role="img" aria-label="Un tranvía llega a un cambio de vía con dos caminos"></svg>
+<main>
+<style>
+.step{display:flex;align-items:center;gap:12px;margin:14px 0}.step b{font-size:30px;font-weight:900;width:1.6em;text-align:center}.step button{width:52px;padding:0;font-size:24px}.step span{flex:1;font-weight:500}
+#modes{margin-top:14px}#modes [aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}button:disabled{opacity:.5;cursor:default}.who{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}.who li{background:var(--paper);border-radius:10px;padding:8px 14px;font-weight:700;overflow-wrap:anywhere}
+.cats{display:flex;flex-wrap:wrap;gap:8px}.cats button{width:auto;min-height:44px;padding:8px 14px;font-size:16px}.cats [aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+details{margin-top:22px;background:var(--paper);border-radius:14px;padding:4px 16px}summary{font-weight:700;padding:12px 0;min-height:44px;cursor:pointer}
+label{display:block;font-weight:500;margin-bottom:12px}input,textarea{display:block;width:100%;margin-top:4px;font:16px/1.4 Rubik,system-ui,sans-serif;padding:11px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.mine{display:flex;align-items:center;gap:10px;margin:8px 0;overflow-wrap:anywhere}.mine span{flex:1}.mine button{width:auto;min-height:44px;font-size:14px;padding:8px 12px}
+</style>
+<section id="start">
+<h1>Dilemas en la vía</h1>
+<p>Aborto, pena de muerte, abandono, infidelidad. Voten en secreto, vean cómo se dividió el grupo y defiendan lo suyo.</p>
+<div class="two" id="modes"><button data-m="net">Cada quien en su celular</button><button data-m="one">Pasar un solo celular</button></div>
+<div id="pnet"><label style="margin-top:16px">Tu nombre<input id="nm" maxlength="20" autocomplete="off"></label><div class="col" style="margin-top:0"><button id="join">Entrar a la sala</button><button id="create">Crear sala</button></div><p id="nmsg" class="small" role="status" style="margin-top:10px"></p></div>
+<div id="pone">
+<div class="step"><span>¿Cuántos juegan?</span><button id="less" aria-label="Menos jugadores">−</button><b id="num" aria-live="polite">4</b><button id="more" aria-label="Más jugadores">+</button></div>
+<div class="cats" id="cats"></div>
+<div class="col"><button id="go">Empezar</button></div></div>
+<details><summary>Agregar un dilema propio</summary>
+<label>La situación<textarea id="fq" rows="3" maxlength="300"></textarea></label>
+<label>Vía azul<input id="fa" maxlength="60"></label>
+<label>Vía roja<input id="fb" maxlength="60"></label>
+<label>Giro (opcional)<input id="ft" maxlength="200"></label>
+<button id="add">Guardar dilema</button><p id="msg" class="small" role="status" style="margin-top:10px"></p><div id="mine"></div>
+</details>
+</section>
+<style>
+#where{margin:14px 0 0}.va{background:var(--a)}.vb{background:var(--b)}.two .va,.two .vb{min-height:84px;font-size:18px}
+.bar{margin:12px 0}.bar div{display:flex;justify-content:space-between;gap:12px;font-weight:700}.bar i{display:block;height:26px;border-radius:8px;margin-top:4px;min-width:6px}
+.twist{background:var(--ink);color:#fff;border-radius:16px;padding:16px;margin-top:18px}.twist b{display:block;font-size:20px;font-weight:900;color:var(--bg)}.twist p{margin:4px 0 0}
+</style>
+<section id="vote" hidden><p id="where" class="small"></p><h2 id="vt"></h2><p id="vq"></p><div class="two"><button id="ba" class="va"></button><button id="bb" class="vb"></button></div><div class="col"><button id="skip" class="alt">Saltar este dilema</button></div></section>
+<section id="lobby" hidden><h2 id="lh">La sala</h2><button id="copy" class="alt">Copiar enlace</button><p id="cmsg" class="small" role="status" style="margin:10px 0 14px;overflow-wrap:anywhere"></p><p id="lt"></p><ul class="who" id="who"></ul><div class="cats" id="cats2"></div><div class="col"><button id="ngo">Empezar para todos</button><button id="leave" class="alt">Salir de la sala</button></div></section>
+<section id="wait" hidden><h2>Voto guardado</h2><p id="wt" role="status"></p><ul class="who" id="pend"></ul><div class="col"><button id="reveal">Revelar ya</button></div></section>
+<section id="pass" hidden><h2>Voto guardado</h2><p id="pt"></p><button id="next">Me toca votar</button></section>
+<section id="result" hidden><h2 id="rt"></h2><div id="bars"></div><p id="rc"></p><div class="twist" id="tw"><b>¿Y si…?</b><p id="tt"></p></div><div class="col"><button id="again">Votar otra vez con el giro</button><button id="fwd">Siguiente dilema</button><button id="stop" class="alt">Terminar</button></div><p id="hostp" class="small" style="margin-top:16px"></p></section>
+<section id="end" hidden><h2>Así quedó el grupo</h2><div id="sum"></div><div class="col"><button id="home">Jugar otra vez</button></div></section>
+<div class="col"><button id="take" class="alt" hidden>Seguir yo con el juego</button></div><p id="conn" class="small" role="status" hidden>Se perdió la conexión. Reintentando…</p>
+</main>
+<script src="vendor/supabase-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="red.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS={via:'En la vía',vida:'Vida y muerte',just:'Justicia',fam:'Familia',par:'Pareja',mio:'Los nuestros'};
+// c: categoría, t: título, q: situación, a/b: opciones, sa/sb: dibujos, g: giro
+const D=[
+{c:'via',t:'El niño o los viejitos',q:'El tranvía no puede frenar. En una vía hay un niño; en la otra, tres viejitos. Tú tienes la palanca.',a:'Salvo al niño',b:'Salvo a los viejitos',sa:['kid'],sb:['old','old','old'],g:'Uno de los viejitos es tu papá.'},
+{c:'via',t:'Uno contra cinco',q:'El tranvía va hacia cinco desconocidos. Si mueves la palanca, los salvas, pero matas a una persona que estaba a salvo.',a:'Muevo la palanca',b:'No toco nada',sa:['man','man','man','man','man'],sb:['man'],g:'La persona sola es tu mamá.'},
+{c:'via',t:'Tu vida por cinco',q:'Puedes desviar el tranvía y salvar a cinco desconocidos, pero en la otra vía estás tú.',a:'Los salvo a ellos',b:'Me salvo yo',sa:['man','man','man','man','man'],sb:['you'],g:'Tienes un hijo de tres años esperándote en la casa.'},
+{c:'via',t:'Tu perro o un asesino',q:'En una vía está tu perro. En la otra, un hombre condenado por matar a dos personas.',a:'Salvo a mi perro',b:'Salvo al hombre',sa:['dog'],sb:['man'],g:'Cumplió 25 años de cárcel y hoy tiene una familia.'},
+{c:'vida',t:'El embarazo de tu hija',q:'Tu hija de 19 años está embarazada y decidió abortar. Te pide que la acompañes y pagues el procedimiento.',a:'La acompaño',b:'Me niego',sa:['you','man'],sb:['you'],g:'El novio te ruega que no la ayudes: quiere criarlo él solo.'},
+{c:'vida',t:'El diagnóstico',q:'Esperan un bebé muy deseado. A mitad del embarazo les dicen que tiene una condición grave: viviría pocos años y con dolor.',a:'Seguimos con el embarazo',b:'Lo interrumpimos',sa:['man','man','kid'],sb:['man','man'],g:'Hay un 10% de probabilidad de que el diagnóstico esté equivocado.'},
+{c:'vida',t:'El bebé o los embriones',q:'Se incendia una clínica de fertilidad. Alcanzas a sacar a un recién nacido o un tanque con mil embriones congelados.',a:'Saco al bebé',b:'Saco los embriones',sa:['kid'],sb:['tank'],g:'En ese tanque está la última posibilidad de tu hermana de ser mamá.'},
+{c:'vida',t:'La firma',q:'Tu papá tiene una enfermedad terminal y sufre todos los días. Con la mente clara, te pide firmar para que los médicos lo ayuden a morir.',a:'Firmo',b:'No firmo',sa:['note'],sb:['old'],g:'Tu mamá te dice que, si firmas, no te vuelve a hablar.'},
+{c:'vida',t:'El último respirador',q:'Queda un solo respirador. Llegó primero un hombre condenado por asesinato; minutos después, una madre de tres niños.',a:'Respeto el orden',b:'Se lo doy a la madre',sa:['man','doc'],sb:['man','kid','kid'],g:'Él ya cumplió su condena y lleva diez años sin un solo delito.'},
+{c:'vida',t:'El riñón',q:'Tu hermano, al que no le hablas hace años, va a morir sin un trasplante. Eres la única persona compatible.',a:'Se lo dono',b:'No se lo dono',sa:['you','man'],sb:['you'],g:'Perdió los suyos en un choque por manejar borracho. Ahí murió otra persona.'},
+{c:'just',t:'Pena de muerte',q:'Un hombre mató a tres niñas. Lo confesó y no se arrepiente. Estás en el jurado y tu voto decide.',a:'Pena de muerte',b:'Cadena perpetua',sa:['note'],sb:['man','work'],g:'La mamá de una de las niñas te pide que lo dejen vivir.'},
+{c:'just',t:'El precio del inocente',q:'Imagina que está probado: la pena de muerte evitaría cien asesinatos al año, pero cada año ejecutaría a un inocente.',a:'La apruebo',b:'La rechazo',sa:['man','man','man','man'],sb:['man'],g:'El inocente de este año es tu hermano.'},
+{c:'just',t:'La bomba',q:'Un detenido sabe dónde está una bomba que va a estallar en una hora. No habla. Te piden autorizar que lo torturen.',a:'Lo autorizo',b:'No lo autorizo',sa:['man','man','man'],sb:['man'],g:'Hay un 30% de probabilidad de que sea la persona equivocada.'},
+{c:'just',t:'El papá que se vengó',q:'Un hombre abusó de una niña y salió libre por un error del juzgado. El papá de ella lo mató. Eres jurado.',a:'Lo declaro culpable',b:'Lo dejo libre',sa:['work','man'],sb:['man'],g:'Después se prueba que mató al hombre equivocado.'},
+{c:'just',t:'Tu hijo manejaba',q:'Tu hijo atropelló a alguien y huyó. La persona murió. Nadie lo sabe, solo tú.',a:'Lo entrego',b:'Lo encubro',sa:['work','man'],sb:['you','man'],g:'Acaban de arrestar a un inocente por ese caso.'},
+{c:'fam',t:'El papá que se fue',q:'Tu papá te abandonó a los cinco años y nunca te buscó. Hoy está viejo, enfermo y solo, y te pide ayuda.',a:'Lo cuido',b:'Que se las arregle',sa:['you','old'],sb:['old'],g:'Descubres que sí te buscó, y tu mamá te lo ocultó toda la vida.'},
+{c:'fam',t:'La mamá que se fue',q:'Una mujer deja a sus dos hijos con el papá y se va para siempre. Dice que nunca quiso ser madre y que se estaba apagando.',a:'Tenía derecho a irse',b:'Es imperdonable',sa:['man'],sb:['man','kid','kid'],g:'Quien se va es el papá, por la misma razón. ¿Respondes igual?'},
+{c:'fam',t:'La promesa',q:'Tu mamá tiene demencia. Cuidarla en casa te está costando el trabajo y el matrimonio.',a:'La llevo a un asilo',b:'La sigo cuidando',sa:['doc','old'],sb:['you','old'],g:'Antes de enfermarse te hizo jurar que nunca la internarías.'},
+{c:'fam',t:'No es su hijo',q:'Un hombre descubre que el niño que crió ocho años no es suyo. Su esposa siempre lo supo. Se divorcian. ¿Qué debe hacer?',a:'Seguir siendo su papá',b:'Tiene derecho a irse',sa:['man','kid'],sb:['man'],g:'Aparece el papá biológico: nunca supo del niño y quiere criarlo.'},
+{c:'par',t:'Una sola noche',q:'Tu pareja te fue infiel una noche, hace cinco años. No se repitió y hoy están bien. ¿Quieres saberlo?',a:'Quiero saberlo',b:'Prefiero no saber',sa:['you'],sb:['you','man'],g:'Fue con alguien que ves todas las semanas.'},
+{c:'par',t:'Un millón por una noche',q:'Alguien ofrece un millón de dólares por pasar una noche con tu pareja. Tu pareja está dispuesta y te deja decidir a ti.',a:'Aceptamos',b:'Ni por un millón',sa:['cash'],sb:['you','man'],g:'Están a un mes de perder la casa.'},
+{c:'par',t:'Seis años en coma',q:'Tu pareja lleva seis años en coma. Conociste a alguien y te enamoraste.',a:'Rehago mi vida',b:'Sigo esperando',sa:['you','man'],sb:['you'],g:'Los médicos acaban de ver las primeras señales de que podría despertar.'},
+{c:'par',t:'Hijos sí, hijos no',q:'Llevan diez años juntos y se aman. Tú quieres hijos; tu pareja acaba de decirte que nunca los va a tener.',a:'Me voy',b:'Me quedo',sa:['you','kid'],sb:['you','man'],g:'Siempre lo supo y te lo ocultó para no perderte.'},
+{c:'par',t:'Su pasado',q:'Tras tres años juntos, tu pareja te confiesa que mató a alguien manejando borracha y que estuvo en la cárcel.',a:'Me quedo',b:'Me voy',sa:['you','man'],sb:['you'],g:'No te lo confesó: te enteraste por otra persona.'}];
+let own=[];try{own=JSON.parse(localStorage.getItem('dilemas-propios'))||[]}catch{}
+let S={mode:'net',scr:'start',n:4,cats:Object.keys(CATS),deck:[],i:0,r:0,v:[[],[]],hist:[]};
+const P=['#e4572e','#2a9d8f','#7b3fa0','#f08cae','#3a6ea5'];
+const body=(c,skin,hair,x='')=>`<ellipse cy="1" rx="12" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-6 0V-13H6V0H1.5V-9H-1.5V0Z" fill="#2b1836"/><path d="M-9-11V-22Q-9-29 0-29T9-22V-11Z" fill="${c}"/><path d="M3-28.5Q9-28 9-22V-11H4Z" fill="#2b1836" opacity=".18"/><circle cy="-36" r="8" fill="${skin}"/><path d="M-8.5-36Q-9-46 0-46T8.5-36Q3-41-8.5-36Z" fill="${hair}"/><circle cx="-3" cy="-35" r="1.2"/><circle cx="3" cy="-35" r="1.2"/>${x}`;
+const SK=['#f2c29b','#a86b43','#d99a6c'];
+const F={man:i=>body(P[i%5],SK[i%3],['#3b2314','#1d1420','#7a4a1e'][i%3]),
+kid:()=>`<g transform="scale(.8)">${body('#ffcf33','#d99a6c','#3b2314','<path d="M-9-41Q0-51 9-41L15-40Z" fill="#c9233a"/>')}</g>`,
+old:i=>body(['#8a6bb0','#4f8a8b','#b5654a'][i%3],SK[i%3],'#f4f1ec','<path d="M13 0V-17Q13-22 9-20" fill="none" stroke="#6b3e1d" stroke-width="2.4"/><path d="M-5-35h4m2 0h4" stroke="#2b1836" fill="none"/>'),
+doc:()=>body('#fff','#a86b43','#1d1420','<path d="M-4-28Q0-15 4-28" fill="none" stroke="#1b56c4" stroke-width="2"/>'),
+work:()=>body('#f77f00','#d99a6c','#3b2314','<path d="M-10-39Q-9-49 0-49T10-39Z" fill="#ffe14d"/><path d="M-9-19H9" stroke="#ffe14d" stroke-width="3"/>'),
+you:()=>body('#fff8e6','#d99a6c','#3b2314','<path d="M0-52l-6-9h12z" fill="#2b1836"/><text y="-64" font-size="12" font-weight="900" text-anchor="middle" fill="#2b1836">Tú</text>'),
+dog:()=>'<ellipse cy="1" rx="17" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-13 0V-15Q-13-20-7-20H8V0H4V-8H-8V0Z" fill="#b87333"/><path d="M-12-16Q-21-20-19-28" stroke="#b87333" stroke-width="4" fill="none"/><circle cx="10" cy="-24" r="8" fill="#b87333"/><path d="M4-31Q-1-24 3-19L8-28Z" fill="#6b3e1d"/><ellipse cx="17" cy="-21" rx="5" ry="3.5" fill="#e8b98a"/><circle cx="21" cy="-22" r="1.8"/><circle cx="12" cy="-26" r="1.3"/>',
+cat:()=>'<ellipse cy="1" rx="13" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-9 0Q-11-20 0-22T9 0Z" fill="#59506b"/><path d="M8-2Q20-4 16-18" stroke="#59506b" stroke-width="4" fill="none"/><path d="M-9-26L-8-38-3-33H3L8-38 9-26Q7-18 0-18T-9-26Z" fill="#59506b"/><circle cx="-3.5" cy="-27" r="1.8" fill="#ffe14d"/><circle cx="3.5" cy="-27" r="1.8" fill="#ffe14d"/>',
+bot:()=>'<ellipse cy="1" rx="13" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-7 0V-8H-2V0M2 0V-8H7V0" fill="#5c6b7a"/><rect x="-11" y="-28" width="22" height="21" rx="4" fill="#9fb3c4"/><rect x="-9" y="-46" width="18" height="15" rx="4" fill="#c9d6e0"/><path d="M0-46v-7" stroke="#5c6b7a" stroke-width="2"/><circle cy="-54" r="3" fill="#c9233a"/><circle cx="-4" cy="-39" r="2.5" fill="#1b56c4"/><circle cx="4" cy="-39" r="2.5" fill="#1b56c4"/>',
+art:()=>'<rect x="-24" y="-52" width="48" height="52" rx="2" fill="#b8860b"/><rect x="-18" y="-46" width="36" height="40" fill="#8ed1e8"/><circle cx="8" cy="-36" r="5" fill="#ffe14d"/><path d="M-18-6V-20Q-8-32 2-18T18-22V-6Z" fill="#7b3fa0"/>',
+tank:()=>'<ellipse cy="1" rx="17" ry="3.5" fill="#2b1836" opacity=".25"/><rect x="-15" y="-38" width="30" height="38" rx="8" fill="#c9d6e0"/><path d="M5-38H7Q15-38 15-30V-8Q15 0 7 0H5Z" fill="#8fa3b5"/><rect x="-8" y="-46" width="16" height="9" rx="3" fill="#5c6b7a"/><path d="M0-29V-11M-8-24.500L8-15.500M8-24.500L-8-15.500" stroke="#1b56c4" stroke-width="2.5"/>',
+cash:()=>'<ellipse cy="1" rx="17" ry="3.5" fill="#2b1836" opacity=".25"/><path d="M-15 0Q-19-22-5-29H5Q19-22 15 0Z" fill="#c79a5b"/><path d="M-7-36H7L4-28H-4Z" fill="#a87a3d"/><text y="-7" font-size="18" font-weight="900" text-anchor="middle" fill="#2b1836">$</text>',
+note:()=>'<rect x="-24" y="-32" width="48" height="32" rx="3" fill="#fff8e6" stroke="#2b1836" stroke-width="2"/><path d="M-24-31L0-13 24-31" fill="none" stroke="#2b1836" stroke-width="2"/><circle cy="-13" r="5" fill="#c9233a"/>'};
+const group=(l,cx)=>{const wide=l.length>3,rows=wide?[l.slice(0,l.length>>1),l.slice(l.length>>1)]:[l];let k=0;
+return rows.map((r,j)=>r.map((t,i)=>`<g transform="translate(${cx+(i-(r.length-1)/2)*36} ${wide?128+j*32:150}) scale(${wide?1:1.3-.1*l.length})">${F[t](k++)}</g>`).join('')).join('')};
+let last="";function draw(d,win){const sg=[d.t,d.q,win].join("|");if(sg==last)return;last=sg;
+ const L='M200 280V250C200 195 95 205 95 96',R='M200 280V250C200 195 305 205 305 96';
+ const track=p=>`<path d="${p}" fill="none" stroke="#7a4a2b" stroke-width="40" stroke-dasharray="6 9"/>`;
+ const rail=(p,c)=>[-11,11].map(x=>`<path d="${p}" transform="translate(${x})" fill="none" stroke="${c}" stroke-width="4"/>`).join('');
+ const sig=(x,on,c)=>`<path d="M${x} 118V62" stroke="#2b1836" stroke-width="4"/><rect x="${x-9}" y="40" width="18" height="28" rx="6" fill="#2b1836"/><circle cx="${x}" cy="54" r="6" fill="${on?c:'#6a5574'}"/>`;
+ $('scene').innerHTML=`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4cc3d9"/><stop offset="1" stop-color="#c8f0e4"/></linearGradient></defs><path fill="url(#sky)" d="M0 0H400V120H0Z"/><circle cx="200" cy="44" r="22" fill="#fff3b8"/><path d="M0 84Q60 46 130 80T260 72T400 78V120H0Z" fill="#f2a65a"/><path d="M0 100Q90 76 190 98T400 92V130H0Z" fill="#e98a3c"/><path d="M0 108Q200 94 400 108V270H0Z" fill="#ffd05c"/><path d="M0 230Q60 190 120 270H0ZM400 230Q340 190 280 270H400Z" fill="#f5bb35"/>${track(L)}${track(R)}${rail(L,win=='a'?'#1b56c4':'#57465f')}${rail(R,win=='b'?'#c9233a':'#57465f')}${sig(20,win!='b','#6ea2ff')}${sig(380,win!='a','#ff6b7d')}${group(d.sa,95)}${group(d.sb,305)}<g transform="translate(200 262)"><ellipse cy="4" rx="40" ry="6" fill="#2b1836" opacity=".3"/><path d="M0-70L-9-84H9Z" fill="none" stroke="#2b1836" stroke-width="2.5"/><rect x="-31" y="-70" width="62" height="70" rx="12" fill="#7b2d8e"/><path d="M18-70Q31-70 31-58V-12Q31 0 18 0Z" fill="#2b1836" opacity=".2"/><rect x="-31" y="-26" width="62" height="7" fill="#fff8e6"/><rect x="-24" y="-54" width="22" height="24" rx="3" fill="#bdeef2"/><rect x="2" y="-54" width="22" height="24" rx="3" fill="#8fd9e0"/><rect x="-14" y="-66" width="28" height="9" rx="2" fill="#ffe14d"/><circle cx="-20" cy="-11" r="5" fill="#fff3b8"/><circle cx="20" cy="-11" r="5" fill="#fff3b8"/></g>`}
+// Modo en red: cada celular publica su presencia; quien empieza publica además el estado del juego (g).
+let room=null,sala='',up=false,peers=[],G=null,host=false,lost=false,since=0,view='';
+let N={name:'',in:false,votes:{},seen:''};
+const net=()=>S.mode=='net',me=()=>peers.find(p=>p.sameTab);
+const clean=c=>{const f=(x,n)=>String(x??'').slice(0,n);return{t:'Dilema del grupo',q:f(c.q,300),a:f(c.a,60),b:f(c.b,60),g:f(c.g,200),sa:['man'],sb:['man']}};
+const okG=g=>g&&Number.isFinite(g.ep)&&typeof g.gid=='string'&&['vote','result','end'].includes(g.ph)&&Array.isArray(g.deck)&&Array.isArray(g.h)&&(g.r===0||g.r===1)&&(g.ph=='end'||(g.cu&&typeof g.cu=='object')||!!D[g.deck[g.i]]);
+const base=()=>G?G.gid+'.'+G.i:'',mine=r=>N.votes[base()+'.'+r];
+const players=()=>peers.filter(p=>typeof p.presence.name=='string'&&p.presence.name),nameOf=p=>p.presence.name.slice(0,20);
+const done=p=>p.presence.k===base()&&p.presence.done===G.r;
+const netV=r=>players().map(p=>p.presence.k===base()&&Array.isArray(p.presence.vs)?p.presence.vs[r]:null);
+const votes=r=>net()?netV(r).filter(x=>x=='a'||x=='b'):S.v[r];
+const cur=()=>net()?(G.cu?clean(G.cu):D[G.deck[G.i]]):S.deck[S.i],cnt=(r,k)=>votes(r).filter(x=>x==k).length,win=r=>{const a=cnt(r,'a'),b=cnt(r,'b');return a==b?'':a>b?'a':'b'};
+const paintCats=()=>{const h=Object.keys(CATS).filter(c=>c!='mio'||own.length).map(c=>`<button data-c="${c}" aria-pressed="${S.cats.includes(c)}">${CATS[c]}</button>`).join('');for(const i of['cats','cats2'])if($(i).innerHTML!=h)$(i).innerHTML=h};
+const list=(id,a)=>$(id).replaceChildren(...a.map(t=>{const l=document.createElement('li');l.textContent=t;return l}));
+const screen=()=>!net()?S.scr:!N.in?'start':!G||(G.ph=='end'&&N.seen==G.gid)?'lobby':G.ph=='vote'?(mine(G.r)?'wait':'vote'):G.ph;
+function show(){
+ const sc=screen(),nt=net(),r=nt&&G?G.r:S.r,lead=!nt||host;
+ for(const x of['start','lobby','vote','wait','pass','result','end'])$(x).hidden=x!=sc;
+ $('take').hidden=!(nt&&N.in&&lost&&!host&&G&&['wait','result'].includes(sc));
+ for(const i of['skip','fwd','stop','reveal'])$(i).hidden=!lead;
+ if(sc=='start'){draw(D[0]);$('num').textContent=S.n;paintCats();$('pnet').hidden=!nt;$('join').hidden=!sala;$('join').textContent='Entrar a la sala '+sala;$('create').textContent=sala?'Crear otra sala':'Crear sala';$('create').className=sala?'alt':'';$('pone').hidden=nt;
+  for(const x of $('modes').children)x.setAttribute('aria-pressed',x.dataset.m==S.mode);
+  $('mine').innerHTML=own.map((o,i)=>`<div class="mine"><span>${esc(o.q)}</span><button class="alt" data-del="${i}">Borrar</button></div>`).join('');return}
+ if(sc=='lobby'){draw(D[0]);$('lh').textContent='Sala '+sala;paintCats();const p=players();list('who',p.map(x=>nameOf(x)+(x.sameTab?' (tú)':'')));$('lt').textContent=p.length<2?'Manda el enlace a tus amigos. Esperando a que entre alguien más.':'Cuando estén todos, cualquiera puede empezar.';$('ngo').disabled=p.length<2;return}
+ if(sc=='end'){draw(D[0]);const h=nt?G.h.filter(Array.isArray).map(([x,a,b])=>({...(D[x]||{t:'Dilema del grupo',a:'Vía azul',b:'Vía roja'}),x:+a||0,y:+b||0})):S.hist;
+  $('sum').innerHTML=h.length?h.map(h=>`<div class="bar"><div><span>${esc(h.t)}</span></div><div class="small"><span>${esc(h.a)}: ${h.x}</span><span style="text-align:right">${esc(h.b)}: ${h.y}</span></div><div style="gap:3px"><i class="va" style="flex:${h.x}"></i><i class="vb" style="flex:${h.y}"></i></div></div>`).join(''):'<p>No completaron ningún dilema.</p>';
+  $('home').textContent=nt?'Volver a la sala':'Jugar otra vez';return}
+ const d=cur(),idx=nt?G.i:S.i,len=nt?G.deck.length:S.deck.length;
+ if(sc=='vote'){draw(d);$('where').textContent=`Dilema ${idx+1} de ${len}`+(nt?(r?'. Segunda votación':''):`. Vota el jugador ${S.v[r].length+1} de ${S.n}`);$('vt').textContent=d.t;$('vq').textContent=r?`${d.q} Pero ahora: ${d.g}`:d.q;$('ba').textContent=d.a;$('bb').textContent=d.b}
+ if(sc=='wait'){draw(d);const p=players().filter(x=>!done(x));$('wt').textContent=p.length?'Faltan por votar:':'Ya votaron todos.';list('pend',p.map(nameOf))}
+ if(sc=='pass'){draw(d);$('pt').textContent=`Pásale el celular al jugador ${S.v[r].length+1}.`}
+ if(sc=='result'){const A=cnt(r,'a'),B=cnt(r,'b'),tot=A+B,w=win(r),top=Math.max(A,B);draw(d,w);
+  $('rt').textContent=!tot?'Contando votos':!w?'Empate total':top==tot?'Unanimidad':'El grupo se dividió';
+  $('bars').innerHTML=['a','b'].map(k=>`<div class="bar"><div><span>${esc(d[k])}</span><span>${cnt(r,k)}</span></div><i class="v${k}" style="width:${tot?cnt(r,k)/tot*100:0}%"></i></div>`).join('');
+  const v0=nt?netV(0):S.v[0],v1=nt?netV(1):S.v[1],ch=v1.filter((x,i)=>x&&v0[i]&&x!=v0[i]).length;
+  $('rc').textContent=!tot?'':r?(ch?`${ch} ${ch==1?'persona cambió':'personas cambiaron'} de opinión con el giro. ¿Quién confiesa?`:'Nadie cambió de opinión con el giro.'):!w?'Cada lado tiene un minuto para convencer al otro.':top==tot?'Que alguien defienda la opción contraria.':'Empieza a explicar alguien de la minoría.';
+  $('tw').hidden=!!r||!d.g;$('again').hidden=!!r||!d.g||!lead;$('tt').textContent=d.g||'';$('fwd').textContent=idx+1<len?'Siguiente dilema':'Ver resumen';
+  const hp=nt&&!host&&peers.find(p=>p.presence.g?.gid===G.gid);$('hostp').textContent=!nt||host?'':lost?'Quien llevaba el juego se desconectó.':hp&&hp.presence.name?`${nameOf(hp)} pasa al siguiente dilema.`:''}
+}
+const keep=()=>{try{sessionStorage.setItem('dilemas-red:'+sala,JSON.stringify({N,G,host}))}catch{}};
+function pub(){if(!room)return;const p={name:N.in?N.name:null,k:null,done:null,vs:null,g:host&&G?G:null};
+ if(G&&N.in&&G.ph!='end'){p.k=base();p.done=mine(G.r)?G.r:null;p.vs=[0,1].map(r=>r<G.r||(r==G.r&&G.ph=='result')?mine(r)||null:null)}
+ room.presence(p).catch(()=>{});keep()}
+function sync(){pub();const v=[screen(),base(),G?.r].join();show();if(v!=view){view=v;if(net())scrollTo(0,0)}}
+function auto(){if(!host||!G||G.ph!='vote'||Date.now()-since<4000)return;const p=players();if(p.length>1&&p.every(done))setG({ph:'result'})}
+function setG(x){G={...G,...x};sync()}
+function hear(ch){peers=ch.peers;const m=me();let best=null;
+ for(const p of peers)if(!p.sameTab&&okG(p.presence.g)){const g=p.presence.g;if(!best||g.ep>best.g.ep||(g.ep==best.g.ep&&p.peer<best.p.peer))best={g,p}}
+ if(host&&best&&(best.g.ep>G.ep||(best.g.ep==G.ep&&m&&best.p.peer<m.peer)))host=false;
+ if(!host){lost=!best&&!!G&&up&&Date.now()-since>4000;if(best&&best.g!==G){G=best.g;sync();return}}else lost=false;
+ if(net())show();auto()}
+const pick=i=>{const x=G.deck[i];return x>=D.length?own[x-D.length]||null:null};
+function goTo(i){if(i>=G.deck.length)return setG({ph:'end'});setG({i,r:0,ph:'vote',cu:pick(i)})}
+const nlog=()=>{G={...G,h:[...G.h,[G.cu?-1:G.deck[G.i],cnt(0,'a'),cnt(0,'b')]]}};
+const mix=l=>{for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const NO='No se pudo conectar. Revisa tu internet e intenta otra vez. Mientras, pueden pasar un solo celular.';
+let ct=0,cw=[];
+const die=()=>{room?.close();room=null;peers=[];N.in=false;host=false;G=null;$('conn').hidden=true;$('nmsg').textContent=NO;cw.splice(0).forEach(f=>f());show()};
+const okSala=c=>/^[A-Z0-9]{4,8}$/.test(c);
+const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
+const link=()=>location.origin+location.pathname+'?sala='+sala;
+function open(c){room?.close();clearTimeout(ct);sala=c;up=false;since=Date.now();peers=[];G=null;host=false;lost=false;N={name:N.name,in:false,votes:{},seen:''};$('cmsg').textContent='';
+ if(new URLSearchParams(location.search).get('sala')!=c)history.replaceState(null,'','?sala='+c);
+ const x=room=abrirSala(c);try{back(JSON.parse(sessionStorage.getItem('dilemas-red:'+c)))}catch{}
+ x.onPeers(ch=>{if(room==x)hear(ch)},()=>{if(room==x)die()});
+ x.onConnection(c=>{if(room!=x)return;up=c;clearTimeout(ct);if(c){since=Date.now();$('conn').hidden=true;cw.splice(0).forEach(f=>f());setTimeout(()=>{if(room==x)hear({peers})},4200)}else ct=setTimeout(()=>$('conn').hidden=!N.in,2500)});
+ pub()}
+const online=()=>up?Promise.resolve():Promise.race([new Promise(f=>cw.push(f)),new Promise(f=>setTimeout(f,12000))]);
+async function enter(code){const n=$('nm').value.trim();if(!n){$('nmsg').textContent='Escribe tu nombre.';$('nm').focus();return}
+ const b=[$('join'),$('create')];b.forEach(x=>x.disabled=true);$('nmsg').textContent='Conectando…';
+ if(code||!room)open(code||sala);await online();b.forEach(x=>x.disabled=false);
+ if(!room||!up){$('nmsg').textContent=NO;return}
+ $('nmsg').textContent='';N.name=n;N.in=true;try{localStorage.setItem('dilemas-nombre',n)}catch{}if(G?.ph=='end')N.seen=G.gid;sync()}
+const to=s=>{S.scr=s;show();scrollTo(0,0)};
+const fresh=()=>{S.r=0;S.v=[[],[]]};
+const log=()=>{const d=cur();S.hist.push({t:d.t,a:d.a,b:d.b,x:cnt(0,'a'),y:cnt(0,'b')})};
+const adv=()=>{fresh();S.i++;if(S.i<S.deck.length)to('vote');else{S.i=0;to('end')}};
+const vote=k=>{if(net()){N.votes[base()+'.'+G.r]=k;sync();auto();return}S.v[S.r].push(k);to(S.v[S.r].length<S.n?'pass':'result')};
+const on=(i,f)=>$(i).addEventListener('click',f);
+on('modes',e=>{const m=e.target.dataset.m;if(m){S.mode=m;S.scr='start';show()}});
+on('join',()=>enter());on('create',()=>enter(newCode()));
+on('copy',async()=>{try{await navigator.clipboard.writeText(link());$('cmsg').textContent='Enlace copiado. Mándalo al grupo.'}catch{$('cmsg').textContent='Copia este enlace: '+link()}});
+on('leave',()=>{N.in=false;host=false;sync()});
+on('ngo',()=>{const all=[...D,...own],l=mix(all.map((d,i)=>i).filter(i=>S.cats.includes(all[i].c)));if(!l.length)return;host=true;lost=false;
+ G={ep:(G?.ep||0)+1,gid:Math.random().toString(36).slice(2,9),ph:'vote',deck:l,i:0,r:0,cu:null,h:[]};goTo(0)});
+on('reveal',()=>setG({ph:'result'}));
+on('take',()=>{host=true;lost=false;setG({ep:G.ep+1,deck:G.deck.filter((x,i)=>i<=G.i||x<D.length)});auto()});
+on('less',()=>{S.n=Math.max(2,S.n-1);show()});on('more',()=>{S.n=Math.min(15,S.n+1);show()});
+for(const i of['cats','cats2'])on(i,e=>{const c=e.target.dataset.c;if(!c)return;const h=S.cats.includes(c),vis=S.cats.filter(x=>x!='mio'||own.length);if(h&&vis.length<2)return;S.cats=h?S.cats.filter(x=>x!=c):[...S.cats,c];show()});
+on('go',()=>{S.deck=mix([...D,...own].filter(d=>S.cats.includes(d.c)));S.i=0;S.hist=[];fresh();to('vote')});
+on('ba',()=>vote('a'));on('bb',()=>vote('b'));on('next',()=>to('vote'));
+on('skip',()=>{if(net()){if(G.r)nlog();goTo(G.i+1);return}if(S.r)log();adv()});
+on('again',()=>{if(net())return setG({r:1,ph:'vote'});S.r=1;to('vote')});
+on('fwd',()=>{if(net()){nlog();return goTo(G.i+1)}log();adv()});
+on('stop',()=>{if(net()){nlog();return setG({ph:'end'})}log();S.i=0;to('end')});
+on('home',()=>{if(net()){N.seen=G.gid;return sync()}to('start')});
+const save=()=>{try{localStorage.setItem('dilemas-propios',JSON.stringify(own));return 1}catch{return 0}};
+on('add',()=>{const[q,a,b,g]=['fq','fa','fb','ft'].map(i=>$(i).value.trim());if(!q||!a||!b){$('msg').textContent='Falta la situación o una de las dos vías.';return}
+ own.push({c:'mio',t:'Dilema de la casa',q,a,b,sa:['man'],sb:['man','man'].slice(1),g});if(!S.cats.includes('mio'))S.cats.push('mio');$('msg').textContent=save()?'Guardado en este celular.':'Listo para esta partida, pero no se pudo guardar.';for(const i of['fq','fa','fb','ft'])$(i).value='';show()});
+on('mine',e=>{const i=e.target.dataset.del;if(i==null)return;own.splice(+i,1);if(!own.length&&S.cats.every(c=>c=='mio'))S.cats=Object.keys(CATS);save();show()});
+const back=n=>{if(!n?.N)return;N={...N,...n.N};if(okG(n.G)&&!G){G=n.G;host=!!n.host}$('nm').value=N.name;sync()};
+try{$('nm').value=localStorage.getItem('dilemas-nombre')||''}catch{}
+const inv=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();
+if(okSala(inv))open(inv);show();
+}</script></body></html>
